@@ -10,8 +10,15 @@ android {
         applicationId = "dev.neil.homepodtv"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        val releaseVersion = providers.gradleProperty("releaseVersion").orNull
+        versionName = releaseVersion ?: "0.1.0"
+        versionCode = if (releaseVersion == null || releaseVersion == "0.1.0") {
+            1 // Original published APK.
+        } else {
+            require(Regex("(0|[1-9][0-9]{0,2})(\\.(0|[1-9][0-9]{0,2})){2}").matches(releaseVersion))
+            val (major, minor, patch) = releaseVersion.split('.').map(String::toInt)
+            major * 1_000_000 + minor * 1_000 + patch
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

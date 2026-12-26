@@ -3,15 +3,19 @@ name: Build APK
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_version:
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: apk-${{ github.ref }}
+  group: apk-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,6 +26,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.release_version && '0' || '1' }}
+
+      - name: Check release ancestry and archive the exact source
+        if: inputs.release_version != ''
+        env:
+          VERSION: ${{ inputs.release_version }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          git archive --format=tar.gz --prefix="HomePod-TV-$VERSION/" \
+            -o "$RUNNER_TEMP/HomePod-TV-v$VERSION-source.tar.gz" HEAD
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -39,14 +53,19 @@ jobs:
         run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
 
       - name: Test, lint and assemble APKs
-        run: >-
-          ./gradlew --no-daemon --stacktrace --max-workers 4
-          :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
+        env:
+          VERSION: ${{ inputs.release_version }}
+        shell: bash
+        run: |
+          if [[ -n "$VERSION" ]]; then export ORG_GRADLE_PROJECT_releaseVersion="$VERSION"; fi
+          ./gradlew --no-daemon --stacktrace --max-workers 4 \
+            :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
 
       - name: Check whitespace
         run: git diff --check
 
       - name: Upload installable debug APK
+        if: inputs.release_version == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: homepod-tv-debug
@@ -61,3 +80,12 @@ jobs:
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload release source
+        if: inputs.release_version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homepod-tv-source
+          path: ${{ runner.temp }}/HomePod-TV-v${{ inputs.release_version }}-source.tar.gz
+          if-no-files-found: error
+          retention-days: 2

@@ -37,6 +37,14 @@ Use the JDK bundled with Android Studio and Android SDK 37. From the project roo
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+## Releases
+
+To install the app, download the signed APK from the [latest release](https://github.com/nei1ee/homepod-tv/releases/latest). The debug and unsigned APKs in regular CI runs are for testing.
+
+Maintainers can publish by pushing a new `vMAJOR.MINOR.PATCH` tag on a commit already on `main`. Each component must be 0–999 with no leading zeros, and the version must be newer than the latest release. Only repository admins can manage `v*` tags.
+
+The **Release APK** workflow runs tests and lint, builds the tagged source, signs the APK, checks the certificate, and publishes the APK, source archive, and SHA-256 checksums. A manual run on `main` verifies signing without publishing. To rebuild an unsigned release locally, use `./gradlew :app:assembleRelease -PreleaseVersion=0.2.0`, substituting the tag without `v`.
+
 ## Discover HomePods in the Android TV emulator
 
 If your Mac can find your speakers but the Android Studio emulator receives no mDNS responses, run the following command from the project root on your Mac. It requires Go 1.25 or later and the Xcode Command Line Tools.

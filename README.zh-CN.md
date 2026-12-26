@@ -34,6 +34,14 @@ HomePod TV 通过 AirPlay 将 Android TV 上的应用声音转发到 HomePod。�
 
 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
 
+## 版本发布
+
+安装时请从[最新发行版](https://github.com/nei1ee/homepod-tv/releases/latest)下载正式签名 APK。日常 CI 生成的调试版和未签名 APK 仅用于测试。
+
+管理员可在已合入 `main` 的提交上推送 `v主版本.次版本.修订号` 标签发布新版。每段取值为 0–999，不能有前导零，版本号须高于最新发行版。只有仓库管理员可以管理 `v*` 标签。
+
+**Release APK** 工作流会运行单元测试和 lint，构建标签对应的源码，签名并核验证书，最后发布 APK、源码包和 SHA-256 校验文件。在 `main` 上手动运行只验证签名流程，不会发布。要在本地重建未签名版本，可运行 `./gradlew :app:assembleRelease -PreleaseVersion=0.2.0`，将版本号替换为去掉 `v` 的标签名。
+
 ## 在 Android TV 模拟器上发现 HomePod
 
 如果 Mac 能发现音箱，但 Android Studio 模拟器收不到局域网的 mDNS 响应，在 Mac 上打开终端，从项目根目录运行以下命令。需要 Go 1.25 或更新版本，以及 Xcode 命令行工具。

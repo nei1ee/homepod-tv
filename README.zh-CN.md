@@ -4,6 +4,8 @@
 
 HomePod TV 通过 AirPlay 将 Android TV 上的应用声音转发到 HomePod。支持单只 HomePod 播放，也可以用两只 HomePod 分别播放左右声道（实验性功能）。
 
+[下载最新版 APK](https://github.com/nei1ee/homepod-tv/releases/latest)
+
 [![HomePod TV 在 Android TV 上选择客厅立体声组合、调节 AirPlay 预缓冲的界面](docs/images/homepod-tv-zh.png)](docs/images/homepod-tv-zh.png)
 
 ## 使用
@@ -33,14 +35,6 @@ HomePod TV 通过 AirPlay 将 Android TV 上的应用声音转发到 HomePod。�
 ```
 
 APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
-
-## 版本发布
-
-安装时请从[最新发行版](https://github.com/nei1ee/homepod-tv/releases/latest)下载正式签名 APK。日常 CI 生成的调试版和未签名 APK 仅用于测试。
-
-管理员可在已合入 `main` 的提交上推送 `v主版本.次版本.修订号` 标签发布新版。每段取值为 0–999，不能有前导零，版本号须高于最新发行版。只有仓库管理员可以管理 `v*` 标签。
-
-**Release APK** 工作流会运行单元测试和 lint，构建标签对应的源码，签名并核验证书，最后发布 APK、源码包和 SHA-256 校验文件。在 `main` 上手动运行只验证签名流程，不会发布。要在本地重建未签名版本，可运行 `./gradlew :app:assembleRelease -PreleaseVersion=0.2.0`，将版本号替换为去掉 `v` 的标签名。
 
 ## 在 Android TV 模拟器上发现 HomePod
 

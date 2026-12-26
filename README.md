@@ -4,6 +4,8 @@ English · [简体中文](README.zh-CN.md)
 
 HomePod TV streams app audio from Android TV to a HomePod over AirPlay. You can also use two HomePods for separate left and right channels (experimental).
 
+[Download the latest APK](https://github.com/nei1ee/homepod-tv/releases/latest)
+
 [![HomePod TV on Android TV with the Living Room stereo pair selected and AirPlay buffer controls visible](docs/images/homepod-tv-en.png)](docs/images/homepod-tv-en.png)
 
 ## Getting started
@@ -36,14 +38,6 @@ Use the JDK bundled with Android Studio and Android SDK 37. From the project roo
 ```
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Releases
-
-To install the app, download the signed APK from the [latest release](https://github.com/nei1ee/homepod-tv/releases/latest). The debug and unsigned APKs in regular CI runs are for testing.
-
-Maintainers can publish by pushing a new `vMAJOR.MINOR.PATCH` tag on a commit already on `main`. Each component must be 0–999 with no leading zeros, and the version must be newer than the latest release. Only repository admins can manage `v*` tags.
-
-The **Release APK** workflow runs tests and lint, builds the tagged source, signs the APK, checks the certificate, and publishes the APK, source archive, and SHA-256 checksums. A manual run on `main` verifies signing without publishing. To rebuild an unsigned release locally, use `./gradlew :app:assembleRelease -PreleaseVersion=0.2.0`, substituting the tag without `v`.
 
 ## Discover HomePods in the Android TV emulator
 

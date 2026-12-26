@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name" translatable="false">HomePod TV</string>
+    <string name="speaker_title">HomePod audio</string>
+    <string name="speaker_notification">Sending sound to HomePod</string>
+</resources>

@@ -1,51 +1,60 @@
 # HomePod TV
 
-HomePod TV 通过 AirPlay 将 Android TV 上的应用声音转发到 HomePod。支持单只 HomePod 播放，也可以用两只 HomePod 分别播放左右声道（实验性功能）。
+English · [简体中文](README.zh-CN.md)
 
-## 使用
+HomePod TV streams app audio from Android TV to a HomePod over AirPlay. You can also use two HomePods for separate left and right channels (experimental).
 
-1. 将电视和 HomePod 接入同一局域网，在 Apple「家庭」中允许同一网络的设备访问 HomePod。目前不支持密码配对。
-2. 在 HomePod TV 中选择单只音箱或标有 `(L+R)` 的组合，播放测试音。使用两只音箱时，确认左侧播放低音、右侧播放高音。如果顺序相反，停止测试，选择「互换左右声道」，再播放测试音确认。
-3. 停止测试，选择「转发应用声音」，按系统提示授权，然后打开播放器。
-4. 回到 HomePod TV 即可调节音量或停止转发。
+[![HomePod TV on Android TV with the Living Room stereo pair selected and AirPlay buffer controls visible](docs/images/homepod-tv-en.png)](docs/images/homepod-tv-en.png)
 
-选中音箱后，可在开始播放前调整 AirPlay 预缓冲。默认 250 毫秒，想进一步降低延迟可试 100 毫秒。如果声音断续，可改用 1500 或 2000 毫秒。两只音箱共用同一设置，实际音画延迟还取决于设备和网络。
+## Getting started
 
-「转发时自动静音本机」默认开启。应用开始采集后会尝试静音 Android 媒体音轨，停止转发时解除本次静音。原本已静音的设备会保持静音。测试音不改变本机音量。如果静音后 HomePod 也没有声音，请关闭这个选项后重试。两项设置都会保存在本机。
+1. Connect your TV and HomePod to the same local network. In the Apple Home app, go to **Home Settings → Speakers & TV** and select **Everyone on the Same Network**. Password pairing is currently unsupported.
+2. In HomePod TV, choose a single speaker or a pair labeled `(L+R)` and select **Play Test Tone**. For a pair, listen for a low tone on the left followed by a higher tone on the right. If the channels are reversed, stop the test, select **Swap left and right**, and test again.
+3. Stop the test, select **Send App Audio**, and follow the Android permission prompts. Open the app you want to hear.
+4. Return to HomePod TV to adjust the volume or stop streaming.
 
-## 兼容性与限制
+### Playback settings
 
-- 转发应用声音需要 Android 10 或更高版本。Android 8 和 9 仅支持播放测试音。
-- 只能转发允许音频采集的应用声音，无法转发受保护的音轨或 HDMI 输入的声音。
-- AirPlay 传输有延迟，电视扬声器可能同时出声。
-- 双声道模式通过 AirPlay 组标识识别组合，初次由组长播放左声道。应用在电视上按组合保存手动分配，修改音箱别名后仍会应用。双机同步效果和兼容性仍需实机验证。
+- **AirPlay buffer** defaults to 250 ms. Before streaming, try 100 ms for lower latency or 1500 or 2000 ms if the audio skips. Both speakers use the same setting. Actual latency also depends on your devices and network.
+- **Auto-mute local audio** is on by default. HomePod TV tries to mute the TV's media audio when capture starts and restores it when streaming stops. If the TV was already muted, it stays muted. Test tones leave the TV volume unchanged. If muting the TV also silences your HomePod, turn this option off and try again.
 
-## 构建
+Both settings are saved on the TV.
 
-使用 Android Studio 内置的 JDK 和 Android SDK 37，在项目根目录运行以下命令即可执行单元测试并构建调试版 APK。
+## Compatibility and limitations
+
+- Streaming app audio requires Android 10 or later. Android 8 and 9 support test tones only.
+- Apps must allow audio capture. Protected audio and HDMI inputs cannot be streamed.
+- AirPlay adds latency, so audio may lag behind video. The TV speakers may also play at the same time.
+- Stereo mode identifies pairs by their AirPlay group ID. The group leader initially plays the left channel. The TV remembers channel assignments for each pair, even after you rename a speaker. Synchronization and compatibility still need testing on physical devices.
+
+## Build
+
+Use the JDK bundled with Android Studio and Android SDK 37. From the project root, run the unit tests and build the debug APK with:
 
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-## 在 Android TV 模拟器上发现 HomePod
+## Discover HomePods in the Android TV emulator
 
-如果 Mac 能发现音箱，但 Android Studio 模拟器收不到局域网的 mDNS 响应，在 Mac 上打开终端，从项目根目录运行以下命令。需要 Go 1.25 或更新版本，以及 Xcode 命令行工具。
+If your Mac can find your speakers but the Android Studio emulator receives no mDNS responses, run the following command from the project root on your Mac. It requires Go 1.25 or later and the Xcode Command Line Tools.
 
 ```bash
 go run ./tools/homepod-discovery/main.go
 ```
 
-保持终端运行，在模拟器里安装并启动 Debug 版，打开音箱列表。「再次搜索」也会重新读取 Mac 上的发现结果。Go 工具通过 macOS 的 Bonjour 发现音箱，只监听 Mac 的 `127.0.0.1:8765`。Debug 版在模拟器里通过 `10.0.2.2:8765` 读取结果，播放时直接连接 HomePod。正式版使用 Android 的局域网发现。
+Leave the helper running. Install and launch the debug APK in the emulator, then open the speaker list. Select **Search Again** to refresh the results.
 
-## 许可证
+The helper uses Bonjour on macOS and listens only on `127.0.0.1:8765`. The debug app reads the results via `10.0.2.2:8765` and streams directly to the HomePod. Release builds use Android's local network discovery.
 
-应用整体采用 [GPL-3.0](LICENSE)。其中，AirBridge 的 `AlacCodec.kt` 源自 FFmpeg，采用 [LGPL-2.1-or-later](app/src/main/assets/licenses/LGPL-2.1.txt)。第三方代码的来源、修改记录和许可见[署名与依赖许可](app/src/main/assets/NOTICE.md)。
+## License
 
-## 致谢
+HomePod TV is distributed under the [GNU GPL v3](LICENSE). AirBridge's `AlacCodec.kt` derives from FFmpeg and is licensed under [LGPL-2.1-or-later](app/src/main/assets/licenses/LGPL-2.1.txt). See [third-party notices](app/src/main/assets/NOTICE.md) for sources, modifications, and licenses.
 
-本项目基于 [henry753951/android-tv-airplay-hub](https://github.com/henry753951/android-tv-airplay-hub) 的 HomePod 音频输出功能改造而来，感谢原项目的贡献者。
+## Acknowledgments
 
-HomePod 和 AirPlay 是 Apple Inc. 的商标。本项目由社区独立开发，与 Apple Inc. 无隶属关系，未获其赞助或认可。
+HomePod TV builds on the HomePod audio output module from [henry753951/android-tv-airplay-hub](https://github.com/henry753951/android-tv-airplay-hub). Thanks to the original contributors.
+
+HomePod and AirPlay are trademarks of Apple Inc. This independent community project is not affiliated with, sponsored by, or endorsed by Apple Inc.
